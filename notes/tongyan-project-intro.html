@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>同砚：一个坐在旁边的同学 · 刘恒的博客</title>
+<meta name="description" content="同砚项目导览：产品定位、答题链路、功能一览、C 板块（原生手写采集与四类卡点信号）与关键实现。">
+<script>(function(){try{if(localStorage.getItem('lh-theme')==='night')document.documentElement.setAttribute('data-theme','night');}catch(e){}})();</script>
+<style>
+:root{
+  --bg:#f5faff; --ink:#1b2b40; --muted:#586c86; --line:rgba(38,64,104,.14); --accent:#2f6fd0;
+  --glass:rgba(255,255,255,.52); --glass-edge:rgba(255,255,255,.84); --shadow:0 28px 64px -38px rgba(38,77,124,.3);
+  color-scheme:light;
+}
+html[data-theme="night"]{
+  --bg:#05070e; --ink:#eaf0fa; --muted:#9faabd; --line:rgba(255,255,255,.12); --accent:#9bd3c0;
+  --glass:rgba(15,25,41,.6); --glass-edge:rgba(255,255,255,.22); --shadow:0 28px 64px -34px rgba(0,0,0,.85);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{
+  margin:0; padding:28px 20px 70px; min-height:100vh; color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif; font-size:16px; line-height:1.85;
+  background:
+    radial-gradient(64vw 44vw at 10% 0%, rgba(207,234,255,.85), transparent 62%),
+    radial-gradient(56vw 40vw at 92% 4%, rgba(255,220,241,.78), transparent 62%),
+    linear-gradient(135deg,#fbfdff,#eef7ff 55%,#fff6fc);
+  background-attachment:fixed;
+}
+html[data-theme="night"] body{
+  background:
+    radial-gradient(50vw 34vw at 20% 0%, rgba(32,55,86,.32), transparent 65%),
+    radial-gradient(44vw 32vw at 90% 8%, rgba(62,39,67,.26), transparent 65%),
+    #05070e;
+}
+a{color:var(--accent); text-underline-offset:.22em}
+.page{width:min(100%,860px);margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:46px;font-size:13.5px}
+.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:9px 15px;border-radius:999px;border:1px solid var(--glass-edge);background:var(--glass);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.topbar .note{color:var(--muted)}
+.kicker{margin:0 0 8px;color:var(--accent);font-size:12px;letter-spacing:.2em;font-weight:700}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.25;letter-spacing:-.02em;margin:0;font-weight:800}
+.lede{font-size:17.5px;color:var(--muted);max-width:44em;margin:18px 0 0}
+.meta{color:var(--muted);font-size:12.5px;margin-top:18px}
+.post-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.post-tags .post-tag{font-size:12.5px;padding:4px 12px;border:1px solid var(--glass-edge);border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.toc{display:flex;flex-wrap:wrap;gap:8px 16px;margin:30px 0 34px;padding:14px 18px;border:1px solid var(--line);border-radius:16px;font-size:13.5px}
+.toc a{text-decoration:none}
+article section{padding:32px 0;border-top:1px solid var(--line)}
+h2{font-size:25px;line-height:1.4;margin:0 0 12px;letter-spacing:-.01em}
+h2 .idx{display:inline-block;margin-right:10px;color:var(--accent);font-size:15px;letter-spacing:.08em;vertical-align:2px}
+h3{font-size:17px;margin:22px 0 5px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:1.25em}
+li{margin:4px 4px}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;padding:1px 6px;border-radius:6px;border:1px solid var(--line);background:var(--glass)}
+pre{overflow:auto;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--glass);line-height:1.65;font-size:13px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font-weight:700;color:var(--muted);font-size:12px;letter-spacing:.06em}
+tr:last-child td{border-bottom:0}
+.note-box{margin-top:26px;padding:18px 20px;border:1px solid var(--glass-edge);border-radius:16px;background:var(--glass);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);font-size:14px;color:var(--muted)}
+.foot{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+@media (max-width:600px){ body{padding:18px 14px 50px} .topbar{margin-bottom:30px} h2{font-size:22px} }
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <a class="back" href="../index.html#blog">← 返回最近随笔</a>
+    <span class="note">刘恒 · 个人博客 · 项目导览</span>
+  </div>
+  <header>
+    <p class="kicker">NOTES · 项目导览 · 同砚</p>
+    <h1>同砚：一个坐在旁边的同学</h1>
+    <p class="lede">在你做题卡住的那一刻察觉你卡在哪，给一层提示，不给答案——一支笔、一块画布、一张不打扰的卡片，一篇写给访客、也写给队友的同砚项目导览。</p>
+    <p class="meta">刘恒 · 2026.12.21 · 约 6 分钟阅读 · 项目导览</p>
+    <div class="post-tags" aria-label="标签"><span class="post-tag">同砚</span><span class="post-tag">手写笔</span><span class="post-tag">卡点信号</span><span class="post-tag">Flutter</span><span class="post-tag">提示</span><span class="post-tag">项目导览</span></div>
+  </header>
+
+  <nav class="toc" aria-label="文章目录">
+    <a href="#what">01 它是什么</a><a href="#flow">02 一条答题链路</a><a href="#features">03 功能一览</a><a href="#mine">04 我负责的模块</a><a href="#how">05 关键实现</a><a href="#edges">06 边界与现在</a>
+  </nav>
+
+  <main>
+    <section id="what">
+      <h2><span class="idx">01</span>它是什么：不是老师，是同桌</h2>
+      <p>「同砚」是同学的古称——一起用砚台的人。它是一个 Android 平板上的手写作答应用：学生在画布上写解题过程，应用在端侧判断他是不是卡住了，然后<b>只给一层提示，不给答案</b>。</p>
+      <p>它和搜题、答案库、错题本都不一样：那些都在等学生「输入点什么」，而同砚看的是<b>停下来的那一刻</b>——停笔多久、划掉几次、退回已写的地方、写字突然变快。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>一句话</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>给谁</td><td>正在做数学题、写着写着卡住的学生</td></tr>
+            <tr><td>输入</td><td>一支笔（或手指）在画布上写的笔迹：坐标、压力、倾斜、时间</td></tr>
+            <tr><td>输出</td><td>一张「要不要看提示」的小卡片，和三层的提示；交卷后一页作答报告</td></tr>
+            <tr><td>不该做</td><td>不弹窗、不遮草稿、不出第四条提示、不给答案、不算分数排名</td></tr>
+            <tr><td>技术底座</td><td>Flutter 客户端 + Android 原生手写采集 + 端侧卡点算法 + 一个 BFF（模型可 mock 可 real）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="flow">
+      <h2><span class="idx">02</span>一条答题链路：写 → 察觉 → 问 → 给一层</h2>
+      <ol>
+        <li><strong>写。</strong>学生在手写画布上作答，原生层把整批触控点送进 Dart，切成一段段 <code>Stroke</code>。</li>
+        <li><strong>察觉。</strong>端侧实时算四类卡点信号——停顿、涂改、回退、速度突变；出现候选就在侧边亮一张卡片：「你在这停了 5 秒，要不要看提示？」不弹窗，也不遮住草稿。</li>
+        <li><strong>点。</strong>点「看一眼」→ L1 只给方向；「再看一层」→ L2 给方法；L3 铺到最后一步，然后写一句「先自己试试」。没有第四条。</li>
+        <li><strong>交。</strong>交卷后进报告页：停了几次、看了几层提示、哪一步值得重做。</li>
+        <li><strong>断。</strong>模型超时或断网，回落到题库原文，提示照常给；卡片的状态机也允许一直不理它。</li>
+      </ol>
+      <p>一个关键取舍：<b>卡点在端侧判定，原始笔迹不出设备</b>；发给后端的是信号摘要，不是一笔一笔的原始数据。</p>
+    </section>
+
+    <section id="features">
+      <h2><span class="idx">03</span>功能一览：六块拼在一起</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>功能</th><th>它做什么</th><th>一点细节</th></tr></thead>
+          <tbody>
+            <tr><td>手写画布</td><td>笔和手指都能写，压感驱动笔锋</td><td>笔有 <code>pressure</code> 与 <code>tilt</code>，手指/鼠标它们为 null；坐标统一逻辑像素</td></tr>
+            <tr><td>卡点察觉</td><td>端侧实时判断「这个人卡住了」</td><td>四类信号：<code>idle</code> / <code>erase</code> / <code>backtrack</code> / <code>velocity_spike</code>，输出统一的倍数</td></tr>
+            <tr><td>提示卡片</td><td>问一句，不打扰</td><td>L1 方向 → L2 方法 → L3 最后一步；点一次升一层，可以拒绝，也可以忽略</td></tr>
+            <tr><td>作答报告</td><td>把这一次答题讲清楚</td><td>停顿次数、提示次数、哪一个步骤值得重做；全在端侧先算出来</td></tr>
+            <tr><td>题库</td><td>20 道带步骤的题</td><td>每题有步骤、常见误因、三级提示，以及 <code>answer_keywords</code> / <code>concept_whitelist</code></td></tr>
+            <tr><td>改写与兜底</td><td>模型可以重写提示，但不许越界</td><td><code>guard_result</code> 拒绝就回落题库原文；超时/断网也回落到原文，功能不中断</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="mine">
+      <h2><span class="idx">04</span>我负责的模块：最靠近笔的那一层</h2>
+      <p>我在队里是 C 板块：<b>Android 原生手写采集 + 端侧四类卡点信号</b>。代码在 <code>lib/ink/</code> 与 <code>android/.../kotlin/</code>，不画 UI，也不碰后端。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>子模块</th><th>位置</th><th>做什么</th></tr></thead>
+          <tbody>
+            <tr><td>原生采集</td><td><code>android/.../kotlin/InkCapture.kt</code></td><td>在 <code>dispatchTouchEvent</code> 里读 <code>MotionEvent</code> 的整批历史点（不是只拿最新一点），把 x / y / 压力 / 倾斜 / 事件时间装进一个 <code>Float64List</code>，每帧一条发给 Dart；另开通道启动、停止、查设备能力</td></tr>
+            <tr><td>Dart 适配</td><td><code>lib/ink/capture/</code></td><td><code>InkCaptureService</code> 把原始批次切成 <code>CapturedStroke</code>：物理像素 ÷ dpr − 画布原点、时间换算成相对毫秒、笔/手指/鼠标分轨、抬笔/取消/超过 50ms 的间隔都切笔；NaN 的压力与倾斜一律降为 null</td></tr>
+            <tr><td>卡点信号</td><td><code>lib/ink/analysis/</code></td><td>四个检测器 + <code>StuckSignalEvent</code> + 基线降级链；阈值全部走可注入的 <code>StuckSignalConfig</code></td></tr>
+            <tr><td>实测与工具链</td><td><code>docs/SAMPLING-REPORT.md</code> · <code>tools/verify_metrics.py</code></td><td>采样率 / 压感 / 倾斜的实测报告，以及可复算的统计脚本</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>几个记得住的数</h3>
+      <ul>
+        <li><strong>采样率</strong>：实测笔 <b>230~240 点/s</b>，手指 <b>105~120 点/s</b>；60 / 120 已解耦，90 为推断（不写「达标」）。</li>
+        <li><strong>压感</strong>：0.001–1.000 满量程，753 个不同取值；倾斜 1° 一档。</li>
+        <li><strong>切笔</strong>：抬笔、取消、相邻点间隔超过 <code>gapThresholdMs</code>（默认 50ms）都算一笔的结束。</li>
+        <li><strong>可注入</strong>：idle 阈值、几个统计窗口、覆盖比例、回退区域 N 与 ε、各信号 global 基线，都在 <code>StuckSignalConfig</code> 里。</li>
+      </ul>
+    </section>
+
+    <section id="how">
+      <h2><span class="idx">05</span>关键实现：从笔迹到信号</h2>
+      <h3>四类信号，统一是倍数</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>信号</th><th>看什么</th><th>怎么算（value）</th></tr></thead>
+          <tbody>
+            <tr><td><code>idle</code> 停顿</td><td>两笔之间停了多久</td><td><code>duration_ms / baseline_ms</code></td></tr>
+            <tr><td><code>erase</code> 涂改</td><td>擦除 + 覆盖重写的次数</td><td><code>erase_count / baseline_count</code></td></tr>
+            <tr><td><code>backtrack</code> 回退</td><td>退回已写区域再返回</td><td><code>return_count / baseline_count</code></td></tr>
+            <tr><td><code>velocity_spike</code> 速度突变</td><td>采样窗里的峰值速度</td><td><code>peak_velocity / baseline_velocity</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>1.0 就是「正好和你的基线一样」，不是原始数字。原始量另写在 <code>evidence.raw_value</code> 里，用来回放和调参。</p>
+      <h3>基线不够用的时候，往下一级借</h3>
+      <p>每个信号的基线都按同一条降级链取，不跳级：</p>
+      <ol>
+        <li><code>rolling</code>：本次作答最近 5 分钟内，同类样本 ≥ 30 个 → 取中位数；</li>
+        <li><code>attempt</code>：样本不够 → 取本次作答全量同类样本的中位数；</li>
+        <li><code>global</code>：还没有任何样本 → 取 <code>StuckSignalConfig</code> 里的初值。</li>
+      </ol>
+      <p>运行期拿到的基线若 ≤ 0，按 1 处理，并在 <code>evidence</code> 里记 <code>baseline_clamped: true</code>；<code>baseline_source</code> 说明这次用了哪一级。每个事件都自带证据：<code>stroke_ids</code>、窗口长度、基线与来源……只凭这些就能回放这次判断。</p>
+      <h3>两个被否掉的方案</h3>
+      <ul>
+        <li><strong>「手指当橡皮」被否</strong>：它会让单指平移/缩放和擦除打架，手掌误触也会被记成擦除。现在走 <b>UI 橡皮按钮</b>：画布维护笔/橡皮模式位，橡皮模式下的笔的 <code>Stroke.index</code> 由调用方传进 <code>eraseStrokeIndexes</code>。</li>
+        <li><strong>「等原生橡皮工具」不等</strong>：实测那支笔在这台机器上以 <code>TOOL_TYPE_MOUSE</code> 上报，靠工具类型猜不可靠。</li>
+      </ul>
+    </section>
+
+    <section id="edges">
+      <h2><span class="idx">06</span>边界与现在</h2>
+      <ul>
+        <li><strong>阈值还是经验值</strong>：卡点阈值 v1.0 未经大样本校准，对外引用这句要原样带上。</li>
+        <li><strong>90Hz 是推断</strong>：实测样本里没有真正测到过 90Hz 的会话；报告只写「60/120 已解耦，90 为推断」。</li>
+        <li><strong>倾斜符号未标定</strong>：倾斜有值、但方向不承诺；目前只做离散档位的笔锋。</li>
+        <li><strong>真人手写样本仍不够</strong>：一部分样本来自合成笔迹 / 虚拟笔，跨设备也还没验证。</li>
+      </ul>
+      <div class="note-box">这篇是项目导览，不是使用手册。想自己跑一遍，请先读 <code>docs/INK-CAPTURE-API.md</code>（采集层接入）与 <code>docs/CONTRACTS.md</code>（数据契约）。同砚——不替你做题。</div>
+    </section>
+  </main>
+
+  <p class="foot"><a href="../index.html#blog">← 返回「最近随笔」</a> · <a href="../index.html">回到主页</a></p>
+</div>
+</body>
+</html>

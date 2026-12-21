@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>让大模型坐上鸟桌：展翅翱翔 AI 模组导览 · 刘恒的博客</title>
+<meta name="description" content="Wingspan 展翅翱翔 AI 模组的项目导览：游戏简介、十个 MCP 工具、决策窗口与能力结算、MCP 的实现方式与文件地图。">
+<script>(function(){try{if(localStorage.getItem('lh-theme')==='night')document.documentElement.setAttribute('data-theme','night');}catch(e){}})();</script>
+<style>
+:root{
+  --bg:#f5faff; --ink:#1b2b40; --muted:#586c86; --line:rgba(38,64,104,.14); --accent:#2f6fd0;
+  --glass:rgba(255,255,255,.52); --glass-edge:rgba(255,255,255,.84); --shadow:0 28px 64px -38px rgba(38,77,124,.3);
+  color-scheme:light;
+}
+html[data-theme="night"]{
+  --bg:#05070e; --ink:#eaf0fa; --muted:#9faabd; --line:rgba(255,255,255,.12); --accent:#9bd3c0;
+  --glass:rgba(15,25,41,.6); --glass-edge:rgba(255,255,255,.22); --shadow:0 28px 64px -34px rgba(0,0,0,.85);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{
+  margin:0; padding:28px 20px 70px; min-height:100vh; color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif; font-size:16px; line-height:1.85;
+  background:
+    radial-gradient(64vw 44vw at 10% 0%, rgba(207,234,255,.85), transparent 62%),
+    radial-gradient(56vw 40vw at 92% 4%, rgba(255,220,241,.78), transparent 62%),
+    linear-gradient(135deg,#fbfdff,#eef7ff 55%,#fff6fc);
+  background-attachment:fixed;
+}
+html[data-theme="night"] body{
+  background:
+    radial-gradient(50vw 34vw at 20% 0%, rgba(32,55,86,.32), transparent 65%),
+    radial-gradient(44vw 32vw at 90% 8%, rgba(62,39,67,.26), transparent 65%),
+    #05070e;
+}
+a{color:var(--accent); text-underline-offset:.22em}
+.page{width:min(100%,860px);margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:46px;font-size:13.5px}
+.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:9px 15px;border-radius:999px;border:1px solid var(--glass-edge);background:var(--glass);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.topbar .note{color:var(--muted)}
+.kicker{margin:0 0 8px;color:var(--accent);font-size:12px;letter-spacing:.2em;font-weight:700}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.25;letter-spacing:-.02em;margin:0;font-weight:800}
+.lede{font-size:17.5px;color:var(--muted);max-width:44em;margin:18px 0 0}
+.meta{color:var(--muted);font-size:12.5px;margin-top:18px}
+.post-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.post-tags .post-tag{font-size:12.5px;padding:4px 12px;border:1px solid var(--glass-edge);border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.toc{display:flex;flex-wrap:wrap;gap:8px 16px;margin:30px 0 34px;padding:14px 18px;border:1px solid var(--line);border-radius:16px;font-size:13.5px}
+.toc a{text-decoration:none}
+article section{padding:32px 0;border-top:1px solid var(--line)}
+h2{font-size:25px;line-height:1.4;margin:0 0 12px;letter-spacing:-.01em}
+h2 .idx{display:inline-block;margin-right:10px;color:var(--accent);font-size:15px;letter-spacing:.08em;vertical-align:2px}
+h3{font-size:17px;margin:22px 0 5px}
+p{margin:0 0 12px}
+ul{margin:0 0 12px;padding-left:1.25em}
+li{margin:4px 0}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;padding:1px 6px;border-radius:6px;border:1px solid var(--line);background:var(--glass)}
+pre{overflow:auto;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--glass);line-height:1.65;font-size:13px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font-weight:700;color:var(--muted);font-size:12px;letter-spacing:.06em}
+tr:last-child td{border-bottom:0}
+.note-box{margin-top:26px;padding:18px 20px;border:1px solid var(--glass-edge);border-radius:16px;background:var(--glass);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);font-size:14px;color:var(--muted)}
+.foot{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+@media (max-width:600px){ body{padding:18px 14px 50px} .topbar{margin-bottom:30px} h2{font-size:22px} }
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <a class="back" href="../index.html#blog">← 返回最近随笔</a>
+    <span class="note">刘恒 · 个人博客 · 项目导览</span>
+  </div>
+  <header>
+    <p class="kicker">NOTES · 项目导览 · WINGSPAN 模组</p>
+    <h1>让大模型坐上鸟桌：展翅翱翔 AI 模组导览</h1>
+    <p class="lede">十个 MCP 工具、四百个决策窗口、一个注入进 Unity 的小小 C# 程序——一篇讲清楚这个模组怎么「看懂」游戏、又怎么替你把牌打出去的导览。</p>
+    <p class="meta">刘恒 · 2026.12.21 · 约 6 分钟阅读 · 项目导览</p>
+    <div class="post-tags" aria-label="标签"><span class="post-tag">展翅翱翔</span><span class="post-tag">Unity 模组</span><span class="post-tag">MCP</span><span class="post-tag">决策窗口</span><span class="post-tag">工具调用</span><span class="post-tag">项目导览</span></div>
+  </header>
+
+  <nav class="toc" aria-label="文章目录">
+    <a href="#what">01 它是什么</a><a href="#game">02 游戏与一回合</a><a href="#tools">03 十个工具</a><a href="#settle">04 决策窗口与能力结算</a><a href="#how">05 MCP 是怎么实现的</a><a href="#files">06 文件地图</a><a href="#edges">07 当前边界</a>
+  </nav>
+
+  <main>
+    <section id="what">
+      <h2><span class="idx">01</span>它是什么：给《展翅翱翔》配一个 AI 玩家</h2>
+      <p>这是一个把《展翅翱翔》（Wingspan）变成「模型可以直接下的一盘棋」的模组：模组运行在游戏进程里，一边把局面读成文字，一边把模型的指令翻译成游戏里真实的鼠标点击。模型只负责决策——这一回合是打牌、觅食、下蛋还是抽牌，打哪一张、拿哪个骰子；剩下的点按、等待和校验，都由工具完成。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>项目</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>形态</td><td>进程内注入的 C# 模组（Unity Doorstop 启动，.NET 10 x86，IL2CPP 游戏）</td></tr>
+            <tr><td>对外接口</td><td>内置 MCP 服务 <code>http://127.0.0.1:18081/mcp</code>（streamable-http，JSON-RPC 2.0），只监听本机</td></tr>
+            <tr><td>工具数量</td><td>游戏侧 10 个（生产模式隐藏调试用的 <code>command</code>），外加 DSH 启动插件 1 个 <code>wingspan_launch</code></td></tr>
+            <tr><td>数据来源</td><td>il2cpp 反射读决策窗口与字段；卡库读游戏目录 <code>lionfish/*.json</code>（596 只鸟、奖励卡、中文词条）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>一句话概括工作方式：<strong>看一眼 → 选一个工具 → 填参数 → 工具点完并回报增量</strong>。所有工具返回给模型的都是短文本：成功写 <code>[xx完成]</code>，失败写 <code>[xx_err]: 原因,建议</code>，过程日志只写进文件。</p>
+    </section>
+
+    <section id="game">
+      <h2><span class="idx">02</span>游戏简介：桌面上的鸟类图鉴</h2>
+      <p>《展翅翱翔》（Wingspan）是 Elizabeth Hargrave 设计、Stonemaier Games 出版的鸟类主题卡牌构筑游戏，这里是它在 Steam 上的数字版（App ID 1054490）。玩家扮演自然保护区的管理员，在三行栖息地里养鸟、下蛋、取食、抽牌，靠鸟卡上的能力滚起自己的「引擎」。</p>
+      <ul>
+        <li><strong>四个基础动作</strong>：森林取食（投食器里的骰子）、草原下蛋、湿地抽牌，以及打出一张手牌上的鸟类卡。</li>
+        <li><strong>三行栖息地</strong>：森林 / 草原 / 湿地，每行从左到右 5 个卡位，越靠右越贵（食物 + 鸟蛋）。</li>
+        <li><strong>鸟卡</strong>：有费用、巢型、蛋容量、翼展、分数，以及一条能力——白色（打出时）、棕色（激活时）、粉色（回合轮转）、绿色（轮次结束）、蓝色（游戏结束）。</li>
+        <li><strong>投食器</strong>：一堆食物骰子，每颗可能是单面也可能是双面食物；取一颗骰子，就等于拿到相应的食物。</li>
+      </ul>
+      <h3>游戏里的「决策窗口」</h3>
+      <p>游戏把所有需要选择或确认的时刻，都做成场景里挂在 <code>Decisions</code> 下的一个对象，类名统一以 <code>_Decision</code> 结尾：有的只需点继续（如 <code>RequirementNotFulfilled_Decision</code>），有的对应一条鸟能力（如 <code>GainFoodFromBirdFeeder_Decision</code>），还有出牌流程（<code>PlayBird_Decision</code>）……我们一共整理了 <strong>400</strong> 个决策窗口类名，收在 <code>04c-决策窗口名总表.md</code> 里。模组的绝大多数工作，就是判断「当前是哪个窗口」，然后做出正确的点击。</p>
+      <h3>一个回合在模组里怎么走</h3>
+      <pre><code>wait_turn()                  等轮到我（顺手用真实空格关掉回合横幅）
+get_state()                  看局面：轮次 / 三行鸟与蛋 / 手牌 / 食物 / 对手 / 投食器
+   ├ play_bird(card=…)       打牌：切栖息地 → 点卡 → 付食物 → 付蛋
+   ├ gain_foods(picks=…)     森林取食：开面板 → 挑骰（双面骰选面）→ 继续
+   ├ lay_eggs(picks=…)       草原下蛋：点有空蛋槽的鸟 → 继续
+   └ draw_cards(picks=…)     湿地抽牌：rd=牌堆，数字=托盘卡 id
+ability_settle(action=settle)   能力窗冒出来就交给它，一层层结算
+wait_turn()                  回到等下一回合</code></pre>
+    </section>
+
+    <section id="tools">
+      <h2><span class="idx">03</span>十个工具：模型能做的每一件事</h2>
+      <p>工具分三层：<strong>看</strong>（get_state）、<strong>开局</strong>（setup_match / pick_draft / wait_turn）、<strong>动作</strong>（四个基础动作工具 + ability_settle）。每个动作工具都是「不带执行参数 = 只读列可选项，带上参数 = 动手做完并校验」，并尽量用一句话回报结果。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>工具</th><th>一句话</th><th>常用参数 / 说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>get_state</code></td><td>读局面，或查单卡</td><td>无参 = 全部信息；<code>bird=&lt;id&gt;</code> 只输出这张卡的栖息地 / 巢 / 蛋容 / 分 / 翼展 / 费用 / 能力</td></tr>
+            <tr><td><code>setup_match</code></td><td>对局设置页</td><td><code>mode</code> / <code>dlc</code> / <code>seats</code> / <code>order</code> / <code>goal</code> / <code>start=1</code>，分号分隔，只写要改的键</td></tr>
+            <tr><td><code>pick_draft</code></td><td>开局选牌</td><td>无参 = 列 5 张鸟卡 + 2 张奖励卡候选；<code>picks="鸟|食物|奖励卡"</code>，鸟卡 + 食物合计 5 份，再选 1 张奖励卡</td></tr>
+            <tr><td><code>wait_turn</code></td><td>等回合</td><td>轮询到「轮到我」；关回合横幅；区分常规回合与临时回合</td></tr>
+            <tr><td><code>gain_foods</code></td><td>森林取食</td><td><code>picks</code> 逐骰指定（<code>鼠</code>、<code>麦|蜜:麦</code>）、<code>use_card</code> 弃 1 手牌换额度、<code>reroll</code> 刷新投食器</td></tr>
+            <tr><td><code>lay_eggs</code></td><td>草原下蛋</td><td><code>picks</code> 鸟 id 列表（同一只可重复）、<code>exchange</code> 用资源换额外蛋</td></tr>
+            <tr><td><code>draw_cards</code></td><td>湿地抽牌</td><td><code>picks</code>（<code>rd</code>=牌堆随机，数字=托盘卡 id，按顺序抽）、<code>exchange</code> 用 1 蛋/1 蜜换 1 张额度</td></tr>
+            <tr><td><code>play_bird</code></td><td>打出手牌</td><td><code>card</code>、<code>habitat</code>（森林/草原/湿地）、<code>eggs</code>（付蛋用哪几只鸟）、<code>foods</code>（指定支付，必须恰好等于费用）、<code>discount</code>（第二只鸟折扣：麦 / 蛋）</td></tr>
+            <tr><td><code>ability_settle</code></td><td>能力结算（体量最大）</td><td><code>action=settle</code> 自动推进；手动单步 <code>skip</code> / <code>next</code>；填参 <code>picks</code> / <code>birds</code> / <code>eggs</code> / <code>foods</code> / <code>branch</code> / <code>field</code> / <code>player</code>…</td></tr>
+            <tr><td><code>command</code></td><td>只读调试命令（生产隐藏）</td><td><code>state</code> / <code>l1</code> / <code>hand</code> / <code>feeder</code> / <code>fields:&lt;类名&gt;</code> / <code>classes:&lt;关键词&gt;</code>…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>几条贯穿所有工具的约定：</p>
+      <ul>
+        <li><strong>一个工具 = 一个完整动作</strong>：例如 <code>gain_foods(picks=…)</code> 会自己开面板、逐个挑骰、点继续，最后用前后快照校验「食物是不是真的多了」。</li>
+        <li><strong>参数填错不乱点</strong>：<code>foods</code> 必须恰好等于费用、多选会被拒绝；<code>lay_eggs</code> 遇到蛋槽满或不在列表的鸟自动跳过。</li>
+        <li><strong>不想填的交给默认</strong>：<code>play_bird</code> 不给 <code>habitat</code> 就按鸟最少的一行；<code>lay_eggs</code> 不给 <code>picks</code> 就自动挑有空槽的鸟。</li>
+        <li><strong>临时回合也可以被调用</strong>：别的玩家的能力影响我时，会标出 <code>[临时回合]</code>，仍然交给 <code>ability_settle</code> 处理。</li>
+      </ul>
+      <p>另外，DSH 那边还注册了一个外层工具 <code>wingspan_launch</code>（<code>action=start / status / stop</code>）：它不碰游戏逻辑，只负责用 Steam 启动游戏、等 18081 端口就绪、再让 MCP 重连一次。</p>
+    </section>
+
+    <section id="settle">
+      <h2><span class="idx">04</span>决策窗口与能力结算：四百个窗口怎么分</h2>
+      <p>四个基础动作工具只负责「行动」；真正让模型头疼的是鸟卡能力触发出来的一连串 <code>*_Decision</code> 窗口——它们由 <code>ability_settle</code> 一个工具统一处理。做法是给每个决策类名找好「该走哪条分支、怎么点」，按处理方式归成 5 个处理类：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>处理类</th><th>类数</th><th>含义与例子</th></tr></thead>
+          <tbody>
+            <tr><td>自动继续</td><td>21</td><td>不用选，直接点继续就过。例：<code>RequirementNotFulfilled_Decision</code>、供应堆固定取食（从供应堆获得 xx）</td></tr>
+            <tr><td>先自动操作再自动继续</td><td>119</td><td>先自动点一个按钮或做一次操作，再点继续。例：塞牌一键 <code>tuckAllButton</code>、批量下蛋 <code>layAllEggsButton</code>、重置投食器、补托盘、掷骰、翻奖励卡</td></tr>
+            <tr><td>玩家决策</td><td>190</td><td>要模型填参数：选哪只鸟下蛋 / 弃哪张牌 / 拿什么食物 / 选哪位玩家 / 少付麦还是少付蛋的 Or 二选一</td></tr>
+            <tr><td>只报告（交 play_bird）</td><td>6</td><td>出牌族的窗口，settle 报完候选就停，执行交给 <code>play_bird</code></td></tr>
+            <tr><td>会停（存疑）</td><td>64</td><td>没有已知点法或代码还没分支的，只列字段，原样交回</td></tr>
+            <tr><td>合计</td><td>400</td><td><code>04c-决策窗口名总表.md</code> 的全量 <code>*_Decision</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>两条重要口径</h3>
+      <ul>
+        <li><strong>复合决策只看第一段</strong>：类名里带 <code>And</code> / <code>To</code> / <code>Then</code> 的（如 <code>ResetBirdfeederRemoveAllDiceOfOneTypeAndLayEggsForEach_Decision</code>），settle 只处理前半段的重置动作；游戏做完后会另开一个新窗口（比如 <code>LayEggsForEach_Decision</code>），第二段由下一轮 settle 处理。</li>
+        <li><strong>影响其他玩家的要补一次 wait_turn</strong>：<code>AllPlayers*</code>（自己也做）和 <code>AllOtherPlayers*</code>（只有别人做）这类决策，会把其他人切进临时回合做动作；做完回到自己回合时，游戏会再弹一次回合横幅——所以这类决策之后要多调一次 <code>wait_turn</code> 来关横幅。</li>
+      </ul>
+      <p>这套分类与每个决策类的「处理函数、影响他人、后半段猜（下一步可能出现的决策名）」都写在 <code>数据\ability_settle可处理决策汇总.md</code> 里；五张能力汇总表也各自加了对应的四列。</p>
+    </section>
+
+    <section id="how">
+      <h2><span class="idx">05</span>MCP 是怎么实现的：从注入到一次 tools/call</h2>
+      <pre><code>  模型 / AI 助手
+      │  MCP：streamable-http，JSON-RPC 2.0
+      ▼
+  McpHost（游戏进程内，127.0.0.1:18081）
+      │  tools/list · tools/call → McpRun(cmd, timeoutMs)
+      ▼
+  McpQueue ──► 主线程钩子（Canvas.SendWillRenderCanvases → MainTick）
+      │  McpPump → UiExec(cmd)
+      ▼
+  游戏对象：决策窗口 / 鸟卡 / 按钮  →  一次真实点击</code></pre>
+      <h3>① 注入：Doorstop + .NET 10</h3>
+      <p>游戏是 Unity 打包的 IL2CPP 程序。模组不改游戏本体，只在游戏目录放四个文件：<code>winhttp.dll</code>（Doorstop 的代理 DLL，游戏启动时优先被加载）、<code>doorstop_config.ini</code>、<code>Doorstop.runtimeconfig.json</code> 和 <code>Doorstop.dll</code>（模组本体，AssemblyName=Doorstop）。ini 里 <code>enabled=true</code>、<code>target_assembly=Doorstop.dll</code>，<code>coreclr_path</code> 指向本机最新的 .NET 10 x86 运行时。Doorstop 拉起程序集后调用 <code>Entrypoint.Start()</code>：先 <code>McpHost.Start(18081)</code>，再加载词条表、挂主线程钩子。</p>
+      <h3>② 主线程：所有点击都交回 Unity 主线程</h3>
+      <p>HTTP 请求跑在后台线程，但 Unity 的对象只能在主线程上碰。做法是：用 il2cpp 找到 <code>UnityEngine.Canvas.SendWillRenderCanvases</code> 的方法指针，替换成我们自己的 <code>MainTick</code>；每帧渲染前，主线程从 <code>McpQueue</code> 里取任务 → <code>CaptureExec</code> → <code>UiExec(cmd)</code> 执行 → 用 <code>ManualResetEvent</code> 把结果交回等待中的 HTTP 线程。<code>Entrypoint.McpRun(cmd, timeoutMs)</code> 就是「入队 + 等结果」的唯一入口，超时返回 <code>[timeout] 主线程 …ms 未执行命令</code>。</p>
+      <p>读游戏靠 il2cpp 反射：<code>il2cpp_class_get_fields</code> 按名字找字段偏移（会沿父类往上找，决策对象的关键字段大多在基类上），<code>il2cpp_runtime_invoke</code> 调方法。写操作则一律走 UI：<code>UiClickGo("NEXT")</code> 射线点击、<code>Eggs.ClickBirdStable</code> 点鸟卡 Toggle、<code>PressFieldOn</code> 按字段上的按钮……尽量模拟真人点击，而不是直接改内存。</p>
+      <h3>③ McpHost：手写的 streamable-http 服务</h3>
+      <p><code>McpHost.cs</code> 不依赖任何库，就是一个自己写的 <code>TcpListener</code>：只绑 <code>127.0.0.1:18081</code>，自己解析 HTTP/1.1。<code>POST /mcp</code> 收 JSON-RPC 2.0 请求：<code>initialize</code>（回协议版本与 <code>serverInfo: wingspan 0.1.0</code>）、<code>ping</code>、<code>tools/list</code>、<code>tools/call</code>；<code>GET /health</code> 返回 <code>{"ok":true,"server":"wingspan","port":18081,"tools":[…]}</code>。没有 SSE 长连接，就是一来一回的 HTTP——所以 DSH 的 <code>cordis.patch.yml</code> 里把它登记成 <code>transport: streamable-http</code>、<code>url: http://127.0.0.1:18081/mcp</code>。</p>
+      <h3>④ 工具层：三条定义 + 一条命令字符串</h3>
+      <p>每个工具就是 <code>ToolDef { Name, Description, Schema }</code> 三条：Description 直接写给模型看（中文，讲清参数格式和步骤），Schema 是手写的 JSON。命中 <code>tools/call</code> 后，<code>CallTool</code> 把参数拼成一条命令字符串交给 <code>McpRun</code>，返回 <code>[{"type":"text","text":"…"}]</code>；<code>isError</code> 只看文本是不是以 <code>[error]</code> 开头。开发期还有 <code>command</code> 这个只读调试台（近 300 个排查命令）；游戏目录 <code>lionfish\mode.txt</code> 写成 <code>prod</code> 时它会被隐藏，模型只看得到语义工具。</p>
+      <h3>⑤ 外层：DSH 启动插件与安装脚本</h3>
+      <ul>
+        <li><code>dsh-wingspan</code>（Node ESM 插件）注册 <code>wingspan_launch</code>：<code>start</code> 先探测 18081 是否已开，没开就用 PowerShell 调 <code>steam://rungameid/1054490</code>，每 2 秒轮询一次、最多 90 次（180 秒），起来后调 <code>ctx.mcpManager.restart('wingspan')</code> 重连；<code>status</code> 看端口；<code>stop</code> 直接结束 Wingspan 进程。</li>
+        <li><code>install.ps1</code> 负责装：把 4 个注入文件拷进游戏目录（游戏在运行时改名绕锁，下次启动生效）；把 <code>dist\lionfish\*.json</code> 卡库 seed 到游戏目录（Steam 校验会清掉 <code>lionfish\</code>）；固定 coreclr 路径；把插件拷进 DSH profile、在 <code>cordis.patch.yml</code> 注册 MCP 服务器、在 profile 的 <code>package.json</code> 里登记依赖与 bundle。</li>
+        <li>日志：<code>lionfish\mcp.log</code> 记 MCP 收发；游戏目录下 <code>debug.on</code> 存在时还会写 <code>events.log</code> 等调试日志。</li>
+      </ul>
+    </section>
+
+    <section id="files">
+      <h2><span class="idx">06</span>文件地图</h2>
+<pre><code>E:\p0\DoorstopProbe\               模组源码（C#，.NET 10 x86，AssemblyName=Doorstop）
+  McpHost.cs                       MCP 服务：TcpListener 18081 / JSON-RPC / 工具 schema
+  Entrypoint.Common.cs             共用读取器 Quota/SlotObs/AbilTable/Ability + il2cpp 封装 + 主线程钩子
+  Entrypoint.PlayBird.cs           play_bird（内层类 Play）
+  Entrypoint.GainFoods.cs          gain_foods（FoodPick）
+  Entrypoint.DrawCards.cs          draw_cards（DrawPick）
+  Entrypoint.LayEggs.cs            lay_eggs（Eggs）
+  Entrypoint.AbilitySettle.cs      ability_settle（Settle，4090 行，体量最大）
+  Entrypoint.PickDraft.cs          pick_draft
+  Entrypoint.WaitTurn.cs           wait_turn
+  Entrypoint.GetState.cs           get_state
+  Entrypoint.SetupMatch.cs         setup_match
+  Entrypoint.Commands.cs           调试命令 UiExec（prod 隐藏）
+
+D:\Document\DPH Workspace\模组\
+  wingspan-plugin\                 发布包
+    install.ps1 / uninstall.ps1    安装与卸载
+    dist\                          Doorstop.dll + winhttp.dll + doorstop_config.ini + runtimeconfig
+    dist\lionfish\*.json           随包的卡库（birds.json / wingspan_cards.json / zh.json …）
+    dsh-wingspan\                  DSH 启动插件（wingspan_launch）
+  Wingspan开发md集合\              开发文档
+    00-07*.md                      待做 / 信息获取 / 输出格式 / 通用操作 / 决策归族 / 部署日志 / 测试清单
+    04c-决策窗口名总表.md           400 个 *_Decision 的类名、形态、步骤
+    工具文档\10-19*.md              每个工具一篇
+    数据\                           鸟卡总表 / 鸟能力文本 / 五张能力汇总 / ability_settle可处理决策汇总</code></pre>
+      <p>改一个工具的流程基本固定：改对应 <code>Entrypoint.*.cs</code> → 编译出新的 <code>Doorstop.dll</code> → 拷到游戏目录（运行中则改名绕锁，重启生效）→ 同轮更新 <code>工具文档\</code> 与 <code>03-通用操作实现.md</code>。</p>
+    </section>
+
+    <section id="edges">
+      <h2><span class="idx">07</span>当前边界</h2>
+      <ul>
+        <li><code>pick_draft</code> 还是「未验收」：开局等待时出现过一次 Mono GC 致命错误，等待方式已回退，待重新实测。</li>
+        <li>批量下蛋按钮（<code>layAllEggsButton</code>）先统一标成「先自动点按钮，再自动点继续」，后续单独测。</li>
+        <li>Or 窗的 Toggle 字段名、<code>*InProgress</code> 阶段字段、卡面 <code>&lt;sprite=3&gt;</code> 这种索引图标映射，都还等实测数据。</li>
+        <li>「当前是哪个栖息地」没有可靠来源：读不到就不点行按钮，多栖息地的卡会停下来问模型。</li>
+        <li>自动鸟模式与对决模式暂不考虑；<code>setup_match</code> 只做标准模式的对局设置。</li>
+        <li>MCP 服务只绑 <code>127.0.0.1</code>，没有鉴权——它只服务于本机上的 AI 助手。</li>
+      </ul>
+      <div class="note-box">这篇导览写于模组还在迭代的时候：400 个决策窗口里，330 个已经有确定点法（自动继续 21 + 先自动操作再自动继续 119 + 玩家决策 190），6 个只报告，64 个还停在存疑。文档和代码是同一轮一起改的——改完一个工具的函数，记得把对应的那篇工具文档也改掉，再回到这里把数字对上。</div>
+    </section>
+  </main>
+  <p class="foot"><a href="../index.html#blog">← 返回「最近随笔」</a> · <a href="../index.html">回到主页</a></p>
+</div>
+</body>
+</html>

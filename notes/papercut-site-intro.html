@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一张纸的网页：剪纸工坊是怎么搭出来的 · 刘恒的博客</title>
+<meta name="description" content="纸间万象剪纸网站的功能导览、交互流程、Canvas 实现、数据组织与代码结构简介。">
+<script>(function(){try{if(localStorage.getItem('lh-theme')==='night')document.documentElement.setAttribute('data-theme','night');}catch(e){}})();</script>
+<style>
+:root{
+  --bg:#f5faff; --ink:#1b2b40; --muted:#586c86; --line:rgba(38,64,104,.14); --accent:#2f6fd0;
+  --glass:rgba(255,255,255,.52); --glass-edge:rgba(255,255,255,.84); --shadow:0 28px 64px -38px rgba(38,77,124,.3);
+  color-scheme:light;
+}
+html[data-theme="night"]{
+  --bg:#05070e; --ink:#eaf0fa; --muted:#9faabd; --line:rgba(255,255,255,.12); --accent:#9bd3c0;
+  --glass:rgba(15,25,41,.6); --glass-edge:rgba(255,255,255,.22); --shadow:0 28px 64px -34px rgba(0,0,0,.85);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{
+  margin:0; padding:28px 20px 70px; min-height:100vh; color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif; font-size:16px; line-height:1.85;
+  background:
+    radial-gradient(64vw 44vw at 10% 0%, rgba(207,234,255,.85), transparent 62%),
+    radial-gradient(56vw 40vw at 92% 4%, rgba(255,220,241,.78), transparent 62%),
+    linear-gradient(135deg,#fbfdff,#eef7ff 55%,#fff6fc);
+  background-attachment:fixed;
+}
+html[data-theme="night"] body{
+  background:
+    radial-gradient(50vw 34vw at 20% 0%, rgba(32,55,86,.32), transparent 65%),
+    radial-gradient(44vw 32vw at 90% 8%, rgba(62,39,67,.26), transparent 65%),
+    #05070e;
+}
+a{color:var(--accent); text-underline-offset:.22em}
+.page{width:min(100%,860px);margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:46px;font-size:13.5px}
+.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:9px 15px;border-radius:999px;border:1px solid var(--glass-edge);background:var(--glass);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.topbar .note{color:var(--muted)}
+.kicker{margin:0 0 8px;color:var(--accent);font-size:12px;letter-spacing:.2em;font-weight:700}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.25;letter-spacing:-.02em;margin:0;font-weight:800}
+.lede{font-size:17.5px;color:var(--muted);max-width:44em;margin:18px 0 0}
+.meta{color:var(--muted);font-size:12.5px;margin-top:18px}
+.post-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.post-tags .post-tag{font-size:12.5px;padding:4px 12px;border:1px solid var(--glass-edge);border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.toc{display:flex;flex-wrap:wrap;gap:8px 16px;margin:30px 0 34px;padding:14px 18px;border:1px solid var(--line);border-radius:16px;font-size:13.5px}
+.toc a{text-decoration:none}
+article section{padding:32px 0;border-top:1px solid var(--line)}
+h2{font-size:25px;line-height:1.4;margin:0 0 12px;letter-spacing:-.01em}
+h2 .idx{display:inline-block;margin-right:10px;color:var(--accent);font-size:15px;letter-spacing:.08em;vertical-align:2px}
+h3{font-size:17px;margin:22px 0 5px}
+p{margin:0 0 12px}
+ul{margin:0 0 12px;padding-left:1.25em}
+li{margin:4px 0}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;padding:1px 6px;border-radius:6px;border:1px solid var(--line);background:var(--glass)}
+pre{overflow:auto;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--glass);line-height:1.65;font-size:13px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font-weight:700;color:var(--muted);font-size:12px;letter-spacing:.06em}
+tr:last-child td{border-bottom:0}
+.note-box{margin-top:26px;padding:18px 20px;border:1px solid var(--glass-edge);border-radius:16px;background:var(--glass);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);font-size:14px;color:var(--muted)}
+.foot{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+@media (max-width:600px){ body{padding:18px 14px 50px} .topbar{margin-bottom:30px} h2{font-size:22px} }
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <a class="back" href="../index.html#blog">← 返回最近随笔</a>
+    <span class="note">刘恒 · 个人博客 · 项目导览</span>
+  </div>
+  <header>
+    <p class="kicker">NOTES · 项目导览 · 纸间万象</p>
+    <h1>一张纸的网页：剪纸工坊是怎么搭出来的</h1>
+    <p class="lede">选一张纸，折出对称，画一道线，再听剪刀走过——一篇写给访客、也写给日后维护者的剪纸网站导览。</p>
+    <p class="meta">刘恒 · 2026.12.21 · 约 6 分钟阅读 · 项目导览</p>
+    <div class="post-tags" aria-label="标签"><span class="post-tag">剪纸</span><span class="post-tag">Canvas</span><span class="post-tag">交互设计</span><span class="post-tag">动效</span><span class="post-tag">场景</span><span class="post-tag">实现</span></div>
+  </header>
+
+  <nav class="toc" aria-label="文章目录">
+    <a href="#what">01 它是什么</a><a href="#flow">02 一条创作路径</a><a href="#how">03 关键实现</a><a href="#code">04 代码分层</a><a href="#files">05 文件地图</a><a href="#edges">06 当前边界</a>
+  </nav>
+
+  <main>
+    <section id="what">
+      <h2><span class="idx">01</span>它是什么：一张可以亲手剪的纸</h2>
+      <p>「纸间万象」是一个单页式的互动剪纸网站原型。它不是把剪纸做成静态图片，而是把一次真实的剪纸过程拆成几个连续动作：选纸、对折、画样、裁剪、展开、题色，最后把作品保存下来，或贴进一扇虚拟的窗。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>项目</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>页面形态</td><td>单页静态站，无需登录，无需构建，直接打开或由静态 Pages 托管</td></tr>
+            <tr><td>当前完整模块</td><td>「自由创作」；虚拟教学、剪纸临摹、制作闯关是留白入口</td></tr>
+            <tr><td>主要技术</td><td>原生 HTML / CSS / JavaScript + Canvas 2D + Web Audio，无第三方框架</td></tr>
+            <tr><td>数据与素材</td><td>作品与地域数据用 JSON；纸形、印章和声音引擎按需加载</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>首页负责展示与入口：3D 悬浮剪纸轮播、地域作品展卷、文化介绍和底部工坊 Dock。真正动手的地方是「自由创作」——从一张纸开始，完成属于自己的窗花。</p>
+    </section>
+
+    <section id="flow">
+      <h2><span class="idx">02</span>一条创作路径：六步之间发生了什么</h2>
+      <p>工坊把流程拆成六个步骤，每一步只显示当前需要的工具；主操作按钮固定在视野里，不需要来回找按钮。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>步骤</th><th>用户能做什么</th><th>怎么实现</th></tr></thead>
+          <tbody>
+            <tr><td><strong>01 选纸</strong></td><td>挑 10 种纸色；选方纸、团花圆纸、六角、八角、菱形、椭圆或扇面纸形</td><td>纸形数据放在 <code>paper-shapes.js</code>，首次打开菜单才加载；初始只展示各纸形的主对称轴。</td></tr>
+            <tr><td><strong>02 对折</strong></td><td>沿纸上虚线折叠，最多连续 6 次，最高 64 层；扇形纸也能折 5 次</td><td>用多边形裁剪每折保留一半；记录折痕线段；折后按当前纸面重新寻找对称轴。</td></tr>
+            <tr><td><strong>03 画样</strong></td><td>白色画笔自由画；或选择锦鲤、吉字、梅花、祥云、蝴蝶印章；滚轮放大到 3.75×</td><td>画笔写入 Canvas；印章把字体/剪影轮廓旋转后采样成多段闭合笔迹；支持整组撤销。</td></tr>
+            <tr><td><strong>04 裁剪</strong></td><td>移动剪刀沿白线手动剪，或点「自动沿画线剪完」</td><td>把笔画转成采样点，手动裁剪吸附最近的采样；自动裁剪逐段擦除；剪断纸片会落下。</td></tr>
+            <tr><td><strong>05 展开</strong></td><td>纸张回到完整轮廓，看到对称后的图案</td><td>从折叠时的裁片出发，按折痕反向镜像叠加，合成 1000×1000 的完整作品，并裁回所选纸形。</td></tr>
+            <tr><td><strong>06 题色与张贴</strong></td><td>给作品补色；选择古代纸窗、落地玻璃窗、现代玻璃窗、玻璃门或白墙；旋转作品、写落款、保存</td><td>题色用 alpha 蒙版限制在纸面内；场景是 CSS 预设；落款是独立可拖动的 DOM 层；导出时再合成 Canvas。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>六个步骤共享一套坐标系统：原始纸面始终是 1000×1000 的坐标，显示时再映射到不同的纸张外壳、缩放和旋转角度。因此放大后下笔、旋转后裁剪，落点仍会落在正确的位置。</p>
+    </section>
+
+    <section id="how">
+      <h2><span class="idx">03</span>关键实现：纸、剪刀和落款是怎么做出来的</h2>
+      <h3>折叠：对称轴不是装饰线</h3>
+      <p>折叠前，系统会检测当前多边形的对称轴，并生成可点击的虚线。折纸时把纸面裁成两半，保留一侧、记录折痕；另一侧以 3D 翻页的方式绕折痕旋转 180°，折好后纸张回弹并显示层数。下次折叠会按新纸面的实际对称轴重新计算，而不是一直沿用初始形状的轴。</p>
+      <h3>画样与印章：写进 Canvas 的剪纹</h3>
+      <p>白色画笔是一层独立的 Canvas。印章也不是贴图，而是可裁剪的轮廓：锦鲤是单条鱼剪影，吉字取自字体外轮廓，梅花、祥云、蝴蝶也都是简化剪影。选中印章后可以旋转角度，预览、落章和后续裁剪都使用同一份路径。</p>
+      <p>画样和题色都支持滚轮缩放与空格/中键拖动平移。放大不会改变纸面坐标，只是改变纸张外壳的显示比例，因此下笔的细线位置仍然准确。</p>
+      <h3>裁剪与展开：擦掉的是真正的纸</h3>
+      <p>裁剪 Canvas 上方是白色描线，下方是纸张；当白线被擦掉，下方画布会露出透明背景，所以缺口在视觉上真的“透光”了。手动裁剪锁定当前一笔，避免相邻线条被误连；自动裁剪则沿完整笔画连续擦除，并处理断开后不再与主体相连的纸片。</p>
+      <p>展开时从折叠后的裁片出发，沿折痕逆序做镜像，一层层叠回原纸形状。最终作品会被裁回所选的纸形轮廓；展开后的纸形不会退回方纸。</p>
+      <h3>预演与保存：作品、场景和落款分开</h3>
+      <p>场景只是网页中的 CSS 画面，不进入最终作品。落款是独立的文字层，可以在整个预演里拖动，不随作品旋转，也不带白色描边。保存作品时，作品与落款合成到 Canvas：默认输出 1200×1200 的素色作品图，以及 1000×1000 的透明底 PNG；如果落款拖到了作品轮廓外，导出画布会自动扩展以保留落款。</p>
+    </section>
+
+    <section id="code">
+      <h2><span class="idx">04</span>代码分层：算法、界面和可维护性</h2>
+      <p>整个项目没有打包器：页面用的是经典脚本，文件之间通过少量全局命名空间协作。自由创作引擎在第一次进入工坊时才加载，首页不会被厚重的工坊代码拖慢。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>模块</th><th>负责什么</th></tr></thead>
+          <tbody>
+            <tr><td><code>js/paper-geometry.js</code></td><td>纯几何工具：点在多边形内、多边形裁半、对称轴检测、折叠镜像、边界距离</td></tr>
+            <tr><td><code>js/studio-config.js</code></td><td>步骤文案、纸色与题色预设、默认纸形 — 文案与算法分开放</td></tr>
+            <tr><td><code>js/studio.js</code></td><td>工坊状态机、单步流程、折叠、画布、剪刀、自动裁剪、合成</td></tr>
+            <tr><td><code>js/studio-stamp.js</code></td><td>印章目录、预览、旋转与落章（mixin 挂载到工坊）</td></tr>
+            <tr><td><code>js/studio-scene.js</code></td><td>张贴场景、作品旋转、落款、作品图导出（mixin 挂载到工坊）</td></tr>
+            <tr><td><code>js/app.js</code></td><td>首页轮播、Dock、滚动揭示、转场，以及按需加载顺序</td></tr>
+            <tr><td><code>css/*.css</code></td><td>由 <code>styles.css</code> 串联：tokens、home、studio、scene、motion 五个分区</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>数据也做了一处小整理：页面在直接双击打开（<code>file://</code>）时读不到 JSON，所以需要后备数据。<code>data/fallback.js</code> 不再手写，而是由 <code>data/works.json</code> 和 <code>data/modules.json</code> 生成；改动 JSON 后运行一次 <code>node tools/sync-fallback.mjs</code> 即可。</p>
+      <pre><code>原纸多边形
+   ↓ 沿对称轴裁半，记录折痕
+折叠形状
+   ↓ 画样 / 印章 / 裁剪
+折叠裁片
+   ↓ 按折痕逆序镜像
+完整镂空 → 裁回纸形 → 题色 → 保存 / 张贴</code></pre>
+    </section>
+
+    <section id="files">
+      <h2><span class="idx">05</span>文件地图</h2>
+<pre><code>剪纸网页制作/
+  index.html                     首页与工坊、场景弹窗的页面结构
+  css/
+    styles.css                   样式入口（只做 @import）
+    tokens.css                   设计令牌、基础元素、页头
+    home.css                     首页、Dock、全局提示
+    studio.css                   工坊舞台与侧栏
+    scene.css                    虚拟张贴场景
+    motion.css                   动效、响应式、减少动态效果
+  js/
+    app.js                       首页轮播、Dock、懒加载、转场
+    audio.js                     Web Audio 合成音效
+    paper-geometry.js            折叠几何
+    paper-shapes.js              纸形数据（按需）
+    paper-stamps.js              印章数据（按需）
+    studio-config.js             工坊文案与纸色配置（按需）
+    studio.js                    工坊核心状态机与 Canvas 引擎
+    studio-stamp.js              印章编辑器（按需）
+    studio-scene.js              张贴、落款与导出（按需）
+  data/
+    works.json                   作品与地域（唯一数据源）
+    modules.json                 工坊模块（唯一数据源）
+    fallback.js                  生成的 file:// 后备数据
+  assets/works/*.svg             自绘剪纸作品
+  tools/sync-fallback.mjs        从 JSON 生成 fallback.js
+  tests/                         浏览器回归、数据同步、结构检查
+  ARCHITECTURE.md                模块边界、加载顺序与维护约定</code></pre>
+      <p>页面资源全部使用站点根相对路径。想加一个新作品，改 <code>data/works.json</code> 后同步 fallback；想改首页文案，去 <code>index.html</code> 与 <code>js/studio-config.js</code>；想改某一类样式，只需要找对应的 CSS 分区。</p>
+      <div class="note-box">这是我在做剪纸网站时留下的项目导览。它既向访客解释每个按钮在做什么，也提醒未来的自己：先改数据源，再同步后备数据；先改分区样式，再从 <code>styles.css</code> 入口看顺序；浏览器回归和结构检查跑一遍，再谈部署。</div>
+    </section>
+
+    <section id="edges">
+      <h2><span class="idx">06</span>当前边界</h2>
+      <ul>
+        <li>「自由创作」已完整实现；虚拟教学、剪纸临摹、制作闯关只保留了入口与留白。</li>
+        <li>所有创作都在本地浏览器完成，没有账号、云端保存或分享链接；作品以 PNG 下载保存。</li>
+        <li>音频全部由 Web Audio 实时合成，没有音频文件；不同设备的听感仍需真人体验。</li>
+        <li>虚拟张贴是 2D 场景演示，不是 3D 房间或真实照片合成。</li>
+        <li>印章目前支持旋转和等比放置；缩放、自定义印章导入尚未加入。</li>
+        <li>首页字体使用 Google Fonts 渐进增强，离线时自动回退到系统字体。</li>
+      </ul>
+      <p>接下来，这个网站还会继续打磨：把复杂的创作流程讲清楚，把可复用的几何和画布工具留在可读的模块里，然后把它作为一件可以被别人看到、也可以继续维护的个人作品展示出来。</p>
+    </section>
+  </main>
+  <p class="foot"><a href="../index.html#blog">← 返回「最近随笔」</a> · <a href="../index.html">回到主页</a></p>
+</div>
+</body>
+</html>

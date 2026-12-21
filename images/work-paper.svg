@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <radialGradient id="g" cx="34%" cy="28%" r="84%">
+      <stop offset="0" stop-color="#ffe2ca"/>
+      <stop offset=".45" stop-color="#ff9178"/>
+      <stop offset="1" stop-color="#a83248"/>
+    </radialGradient>
+    <clipPath id="c"><circle cx="120" cy="120" r="86"/></clipPath>
+  </defs>
+  <circle cx="120" cy="120" r="86" fill="url(#g)"/>
+  <g clip-path="url(#c)" fill="none" stroke="#fff1d9" stroke-linecap="round">
+    <path d="M28 108c24-30 56-45 90-43 33 2 62 16 91 43" stroke-width="5" opacity=".72"/>
+    <path d="M34 143c25 15 50 25 81 28 30 3 62-5 92-29" stroke-width="3" opacity=".55"/>
+    <path d="M55 81c11-10 22-16 36-21M150 62c15 3 28 9 39 19" stroke-width="2" opacity=".65"/>
+    <path d="M72 165c20 11 43 16 68 13" stroke-width="2" opacity=".35"/>
+  </g>
+  <g clip-path="url(#c)" fill="#fff2dc" opacity=".82">
+    <circle cx="76" cy="112" r="4"/><circle cx="98" cy="93" r="2.5"/><circle cx="121" cy="104" r="2"/>
+    <circle cx="146" cy="88" r="3.5"/><circle cx="163" cy="112" r="2.5"/><circle cx="132" cy="132" r="2.5"/>
+    <circle cx="102" cy="146" r="3"/><circle cx="150" cy="142" r="2"/><circle cx="78" cy="137" r="2"/>
+    <path d="M120 48l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/>
+    <path d="M170 151l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/>
+  </g>
+  <circle cx="120" cy="120" r="86" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>
+</svg>
