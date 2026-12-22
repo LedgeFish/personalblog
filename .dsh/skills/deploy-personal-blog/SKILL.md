@@ -9,7 +9,7 @@ The public site is https://LedgeFish.github.io/personalblog/ (GitHub repo `Ledge
 
 ## When to use
 
-- After finishing a content, style, or asset change to this blog, offer or run the deploy if the user wants the change published.
+- After finishing a content, style, or asset change to this blog, run the deploy by default so the site stays in sync with the workspace.
 - When the user explicitly asks to publish, deploy, push, or update the live blog.
 - Do not deploy when the user says to only preview, keep the changes local, or not publish yet.
 
