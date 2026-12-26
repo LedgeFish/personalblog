@@ -1087,6 +1087,13 @@ html[data-theme="day"] .post-list > .post-item:hover{
 }
 .work-slide.is-center .work-cta{ opacity:1; transform:none; }
 
+/* 暂时无法进入详情的作品：仅作状态说明，不再生成可点击入口 */
+.work-slide.is-center[data-recovery]{ cursor:default; }
+.work-recovery{
+  margin-top:7px; color:var(--accent2); font-size:11px; font-weight:700; line-height:1.45;
+  letter-spacing:.02em;
+}
+
 
 /* ==========================================================================
    9b. 随笔便签 3.0：每张便签占满一整行
@@ -1338,7 +1345,7 @@ html[data-theme="day"] .post-list > .post-item:hover{
             </div>
           </div>
         </article>
-        <article class="work-slide" data-work="life" data-href="works/life.html">
+        <article class="work-slide" data-work="life" data-recovery aria-label="大肥鱼时间与生命感知模块：工作区损毁，正在加急恢复">
           <div class="work-slide-inner">
             <div class="work-cover">
               <img src="images/work-life.svg" alt="大肥鱼时间与生命感知模块 封面占位图" draggable="false">
@@ -1347,10 +1354,11 @@ html[data-theme="day"] .post-list > .post-item:hover{
               <p class="work-no">PROJECT 05</p>
               <h3 class="work-title">大肥鱼时间与生命感知模块</h3>
               <p class="work-desc">大肥鱼的时间与生命感知模块。</p>
+              <p class="work-recovery">工作区损毁 · 正在加急恢复</p>
             </div>
           </div>
         </article>
-        <article class="work-slide" data-work="mirror" data-href="works/mirror.html">
+        <article class="work-slide" data-work="mirror" data-recovery aria-label="大肥鱼思考过程消息镜像：工作区损毁，正在加急恢复">
           <div class="work-slide-inner">
             <div class="work-cover">
               <img src="images/work-mirror.svg" alt="大肥鱼思考过程消息镜像 封面占位图" draggable="false">
@@ -1359,6 +1367,7 @@ html[data-theme="day"] .post-list > .post-item:hover{
               <p class="work-no">PROJECT 06</p>
               <h3 class="work-title">大肥鱼思考过程消息镜像</h3>
               <p class="work-desc">大肥鱼思考过程的消息镜像模块。</p>
+              <p class="work-recovery">工作区损毁 · 正在加急恢复</p>
             </div>
           </div>
         </article>
