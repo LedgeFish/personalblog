@@ -146,6 +146,15 @@ ul{ margin:0; padding:0; list-style:none; }
 }
 .brand{ display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.02em; white-space:nowrap; }
 .brand-dot{ width:8px; height:8px; border-radius:50%; background:rgba(155,211,192,.85); box-shadow:0 0 10px rgba(155,211,192,.55); }
+.side-avatar{
+  display:block; align-self:center; width:96px; height:96px; flex:0 0 auto;
+  object-fit:cover; border-radius:50%;
+  border:2px solid rgba(255,255,255,.22);
+  box-shadow:0 14px 30px -18px rgba(0,0,0,.82), 0 0 0 5px rgba(155,211,192,.07);
+  transition:transform .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease);
+}
+.side-avatar:hover{ transform:translateY(-2px); border-color:var(--accent); }
+html[data-theme="day"] .side-avatar{ border-color:rgba(255,255,255,.92); box-shadow:0 12px 26px -18px rgba(35,70,110,.5), 0 0 0 5px rgba(95,149,232,.1); }
 .brand-en{ font-size:11px; letter-spacing:.16em; color:var(--muted); font-weight:600; }
 
 .side-nav{
@@ -196,6 +205,7 @@ ul{ margin:0; padding:0; list-style:none; }
   }
   body.nav-at-top .side::after{ display:none; }
   body.nav-at-top .side-meta{ display:none; }
+  body.nav-at-top .side-avatar{ display:none; }
   body.nav-at-top .side-nav{ flex-direction:row; flex:0 1 auto; justify-content:center; gap:2px; padding:0; }
   body.nav-at-top .side-link{ padding:8px 12px; font-size:13.5px; }
   body.nav-at-top .side-link.current::before{ display:none; }
@@ -476,7 +486,7 @@ body.is-entered .section.hero{ opacity:0; transform:translateY(-28px); pointer-e
     transition:transform .32s var(--ease), opacity .32s var(--ease);
   }
   .side::after{ display:none; }
-  .brand,.side-meta{ display:none; }
+  .brand,.side-meta,.side-avatar{ display:none; }
   .side-nav{ flex-direction:row; gap:2px; margin-left:auto; padding:0; min-width:0; overflow-x:auto; }
   .side-link{ padding:7px 10px; font-size:13.5px; white-space:nowrap; }
   .side-link .idx{ display:none; }
@@ -1214,6 +1224,8 @@ html[data-theme="day"] .post-list > .post-item:hover{
     <span class="brand-en">LIU HENG</span>
   </a>
 
+  <img class="side-avatar" src="images/avatar-fish.jpg" alt="刘恒的头像" width="96" height="96" draggable="false">
+
   <nav class="side-nav" aria-label="页面目录">
     <a class="side-link" href="#home"><span class="idx">01</span>首页</a>
     <a class="side-link" href="#about"><span class="idx">02</span>关于我</a>
@@ -1321,7 +1333,7 @@ html[data-theme="day"] .post-list > .post-item:hover{
             </div>
           </div>
         </article>
-        <article class="work-slide" data-work="schedule" data-href="works/schedule.html">
+        <article class="work-slide" data-work="schedule" data-href="https://github.com/LedgeFish/xiaoyu-schedule">
           <div class="work-slide-inner">
             <div class="work-cover">
               <img src="images/work-schedule.svg" alt="小鱼日程app 封面占位图" draggable="false">
@@ -1333,7 +1345,7 @@ html[data-theme="day"] .post-list > .post-item:hover{
             </div>
           </div>
         </article>
-        <article class="work-slide" data-work="wingspan" data-href="works/wingspan.html">
+        <article class="work-slide" data-work="wingspan" data-href="https://github.com/LedgeFish/wingspan-plugin">
           <div class="work-slide-inner">
             <div class="work-cover">
               <img src="images/work-wingspan.png" alt="展翅翱翔 WINGSPAN 主视觉图" draggable="false">
