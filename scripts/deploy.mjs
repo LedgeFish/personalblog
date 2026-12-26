@@ -14,7 +14,7 @@ const args = process.argv.slice(2);
 
 function usage() {
   console.log('用法：node scripts/deploy.mjs [-m "提交信息"] [--no-mirror]\n' +
-    '  先运行 notes/sync-mtimes.cjs，再提交本地改动并推送 github/main，最后按线上内容验证变更。\n' +
+    '  先运行 images/notes/sync-mtimes.cjs，再提交本地改动并推送 github/main，最后按线上内容验证变更。\n' +
     '  --no-mirror                    只推 GitHub，不镜像到 origin（GitCode）。\n' +
     '  BLOG_DEPLOY_TIMEOUT_MS=300000  覆盖等待上线的时间（毫秒）。');
 }
@@ -47,7 +47,7 @@ function git(gitArgs, allowed = [0]) {
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 const isPublic = (file) => {
   if (file.split('/').some((part) => part.startsWith('.'))) return false;
-  if (file.startsWith('scripts/') || file === 'notes/sync-mtimes.cjs') return false;
+  if (file.startsWith('scripts/') || file === 'images/notes/sync-mtimes.cjs') return false;
   return PUBLIC_EXT.has(path.extname(file).toLowerCase());
 };
 const pageUrl = (file) => (file === 'index.html' ? SITE : new URL(file, SITE).href);
@@ -82,9 +82,9 @@ async function main() {
   }
 
   console.log('2/4 同步随笔时间…');
-  const sync = spawnSync(process.execPath, [path.join(ROOT, 'notes', 'sync-mtimes.cjs')], { cwd: ROOT, stdio: 'inherit' });
+  const sync = spawnSync(process.execPath, [path.join(ROOT, 'images', 'notes', 'sync-mtimes.cjs')], { cwd: ROOT, stdio: 'inherit' });
   if (sync.error) throw sync.error;
-  if (sync.status !== 0) throw new Error('notes/sync-mtimes.cjs 失败。');
+  if (sync.status !== 0) throw new Error('images/notes/sync-mtimes.cjs 失败。');
   git(['add', '-A']);
 
   console.log('3/4 提交并推送…');

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /*
  * 把随笔 HTML 文件的真实修改时间写回 index.html 的 data-mtime。
- * 用法：node notes/sync-mtimes.cjs
- * 新增或修改 notes/ 里的文章后运行一次，首页随笔便签就会按最新修改时间排序。
+ * 用法：node images/notes/sync-mtimes.cjs
+ * 新增或修改 images/notes/ 里的文章后运行一次，首页随笔便签就会按最新修改时间排序。
  */
 const fs = require('fs');
 const path = require('path');
-const root = path.resolve(__dirname, '..');
+const root = path.resolve(__dirname, '..', '..');
 const indexFile = path.join(root, 'index.html');
 let html = fs.readFileSync(indexFile, 'utf8');
 let changed = 0;
